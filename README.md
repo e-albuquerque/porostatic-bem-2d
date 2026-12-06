@@ -36,10 +36,10 @@ Em regime estacionário (após a dissipação completa dos transientes de consol
 | :--- | :--- | :--- |
 | **Potencial escalar difusivo** | Variação de temperatura $\theta = T - T_0$ | Poropressão estacionária $p$ |
 | **Coeficiente de transporte** | Condutividade térmica $k_t$ | Permeabilidade hidráulica de Darcy $\kappa = k / \mu_f$ |
-| **Vetor de fluxo no domínio** | Fluxo condutivo de Fourier $q_i = -k_t\,\theta_{,i}$ | Velocidade de filtração de Darcy $q_i = -\kappa\,p_{,i}$ |
-| **Fluxo normal externo em $\Gamma$** | Fluxo térmico normal $q_n = -k_t\,\partial\theta/\partial n$ | Fluxo normal de fluido $q_n = -\kappa\,\partial p/\partial n$ |
-| **Equação escalar estacionária** | $k_t\,\nabla^2\theta = 0$ | $\kappa\,\nabla^2 p = 0$ |
-| **Tensão total constitutiva 2D** | $\sigma_{ij} = \sigma_{ij}^{e} - \gamma_t\,\theta\,\delta_{ij}$ | $\sigma_{ij} = \sigma_{ij}^{\prime} - \alpha_{\mathrm{eff}}\,p\,\delta_{ij}$ |
+| **Vetor de fluxo no domínio** | Fluxo condutivo de Fourier $q_i = -k_t \theta_{,i}$ | Velocidade de filtração de Darcy $q_i = -\kappa p_{,i}$ |
+| **Fluxo normal externo em $\Gamma$** | Fluxo térmico normal $q_n = -k_t \partial\theta/\partial n$ | Fluxo normal de fluido $q_n = -\kappa \partial p/\partial n$ |
+| **Equação escalar estacionária** | $k_t \nabla^2\theta = 0$ | $\kappa \nabla^2 p = 0$ |
+| **Tensão total constitutiva 2D** | $\sigma_{ij} = \sigma_{ij}^{e} - \gamma_t \theta \delta_{ij}$ | $\sigma_{ij} = \sigma_{ij}^{\prime} - \alpha_{\mathrm{eff}} p \delta_{ij}$ |
 | **Fator de acoplamento em $\Gamma$** | $\beta_{\mathrm{eff}} = \gamma_t / (\lambda_{\mathrm{eff}} + 2G)$ | $\beta_{\mathrm{eff}} = \alpha_{\mathrm{eff}} / (\lambda_{\mathrm{eff}} + 2G) = \eta_{\mathrm{eff}} / G$ |
 | **CC primária (`KODE = 0`)** | Temperatura prescrita ($\theta = 0$: isotérmico) | Poropressão prescrita ($p = 0$: contorno drenado) |
 | **CC secundária (`KODE = 1`)** | Fluxo prescrito ($q_n = 0$: contorno adiabático) | Fluxo de Darcy prescrito ($q_n = 0$: contorno impermeável) |
@@ -57,46 +57,46 @@ As propriedades físicas drenadas e hidráulicas de entrada são:
 - $\alpha_{\mathrm{biot}}$: coeficiente de tensão efetiva de Biot–Willis ($\alpha_{\mathrm{biot}} \in [0, 1]$, sendo $\alpha_{\mathrm{biot}} = 0$ o limite elástico desacoplado e $\alpha_{\mathrm{biot}} = 1$ o limite de grãos sólidos incompressíveis de Terzaghi);
 - `iplane`: seletor do regime plano (`1` = estado plano de deformação; `2` = estado plano de tensão).
 
-Partindo da lei tridimensional de tensão efetiva de Biot ($\sigma_{IJ} = \lambda\,\varepsilon_{KK}\,\delta_{IJ} + 2G\,\varepsilon_{IJ} - \alpha_{\mathrm{biot}}\,p\,\delta_{IJ}$, com $\lambda = 2G\nu/(1 - 2\nu)$ e $E = 2G(1 + \nu)$):
-- Em **estado plano de deformação** (`iplane = 1`, $\varepsilon_{33} = 0$), tem-se diretamente $\nu_{\mathrm{eff}} = \nu$ e $\alpha_{\mathrm{eff}} = \alpha_{\mathrm{biot}}$ (com tensão axial fora do plano $\sigma_{33} = \nu(\sigma_{11} + \sigma_{22}) - (1 - 2\nu)\alpha_{\mathrm{biot}}\,p$);
-- Em **estado plano de tensão** (`iplane = 2`, $\sigma_{33} = 0$), a eliminação algébrica de $\varepsilon_{33} = -\frac{\nu}{1 - \nu}(\varepsilon_{11} + \varepsilon_{22}) + \frac{1 - 2\nu}{2G(1 - \nu)}\alpha_{\mathrm{biot}}\,p$ reduz tanto a rigidez volumétrica planar quanto o acoplamento efetivo de poropressão.
+Partindo da lei tridimensional de tensão efetiva de Biot ($\sigma_{IJ} = \lambda \varepsilon_{KK} \delta_{IJ} + 2G \varepsilon_{IJ} - \alpha_{\mathrm{biot}} p \delta_{IJ}$, com $\lambda = 2G\nu/(1 - 2\nu)$ e $E = 2G(1 + \nu)$):
+- Em **estado plano de deformação** (`iplane = 1`, $\varepsilon_{33} = 0$), tem-se diretamente $\nu_{\mathrm{eff}} = \nu$ e $\alpha_{\mathrm{eff}} = \alpha_{\mathrm{biot}}$ (com tensão axial fora do plano $\sigma_{33} = \nu(\sigma_{11} + \sigma_{22}) - (1 - 2\nu)\alpha_{\mathrm{biot}} p$);
+- Em **estado plano de tensão** (`iplane = 2`, $\sigma_{33} = 0$), a eliminação algébrica de $\varepsilon_{33} = -\frac{\nu}{1 - \nu}(\varepsilon_{11} + \varepsilon_{22}) + \frac{1 - 2\nu}{2G(1 - \nu)}\alpha_{\mathrm{biot}} p$ reduz tanto a rigidez volumétrica planar quanto o acoplamento efetivo de poropressão.
 
 Assim, definindo de forma unificada:
 
 $$
-\nu_{\mathrm{eff}} = \begin{cases} \nu, & \text{se } \mathrm{iplane} = 1 \text{ (deformação plana, } \varepsilon_{33} = 0\text{)} \\[6pt] \dfrac{\nu}{1 + \nu}, & \text{se } \mathrm{iplane} = 2 \text{ (tensão plana, } \sigma_{33} = 0\text{)} \end{cases}, \qquad \alpha_{\mathrm{eff}} = \begin{cases} \alpha_{\mathrm{biot}}, & \text{se } \mathrm{iplane} = 1 \\[6pt] \dfrac{1 - 2\nu}{1 - \nu}\,\alpha_{\mathrm{biot}}, & \text{se } \mathrm{iplane} = 2 \end{cases}
+\nu_{\mathrm{eff}} = \begin{cases} \nu, & \text{se } \mathrm{iplane} = 1 \text{ (deformação plana, } \varepsilon_{33} = 0\text{)} \cr \dfrac{\nu}{1 + \nu}, & \text{se } \mathrm{iplane} = 2 \text{ (tensão plana, } \sigma_{33} = 0\text{)} \end{cases}, \qquad \alpha_{\mathrm{eff}} = \begin{cases} \alpha_{\mathrm{biot}}, & \text{se } \mathrm{iplane} = 1 \cr \dfrac{1 - 2\nu}{1 - \nu} \alpha_{\mathrm{biot}}, & \text{se } \mathrm{iplane} = 2 \end{cases}
 $$
 
 a primeira constante de Lamé efetiva $\lambda_{\mathrm{eff}}$, o coeficiente de tensão poroelástica $\eta_{\mathrm{eff}}$ (**Rice & Cleary, 1976**; **Detournay & Cheng, 1993**) e o fator de acoplamento de contorno $\beta_{\mathrm{eff}}$ escrevem-se identicamente nos dois regimes:
 
 $$
-\lambda_{\mathrm{eff}} = \frac{2G\nu_{\mathrm{eff}}}{1 - 2\nu_{\mathrm{eff}}}, \qquad \eta_{\mathrm{eff}} = \frac{1 - 2\nu_{\mathrm{eff}}}{2(1 - \nu_{\mathrm{eff}})}\,\alpha_{\mathrm{eff}}, \qquad \beta_{\mathrm{eff}} = \frac{\alpha_{\mathrm{eff}}}{\lambda_{\mathrm{eff}} + 2G} = \frac{\eta_{\mathrm{eff}}}{G}
+\lambda_{\mathrm{eff}} = \frac{2G\nu_{\mathrm{eff}}}{1 - 2\nu_{\mathrm{eff}}}, \qquad \eta_{\mathrm{eff}} = \frac{1 - 2\nu_{\mathrm{eff}}}{2(1 - \nu_{\mathrm{eff}})} \alpha_{\mathrm{eff}}, \qquad \beta_{\mathrm{eff}} = \frac{\alpha_{\mathrm{eff}}}{\lambda_{\mathrm{eff}} + 2G} = \frac{\eta_{\mathrm{eff}}}{G}
 $$
 
-As relações constitutivas poroelásticas 2D ($i, j \in \{1, 2\}$) e a lei de filtração de **Darcy** resultam em:
+As relações constitutivas poroelásticas 2D ($i, j \in \lbrace 1, 2 \rbrace$) e a lei de filtração de **Darcy** resultam em:
 
 $$
-\sigma_{ij} = \sigma_{ij}^{\prime} - \alpha_{\mathrm{eff}}\,p\,\delta_{ij}, \qquad \sigma_{ij}^{\prime} = \lambda_{\mathrm{eff}}\,u_{k,k}\,\delta_{ij} + G\left(u_{i,j} + u_{j,i}\right)
+\sigma_{ij} = \sigma_{ij}^{\prime} - \alpha_{\mathrm{eff}} p \delta_{ij}, \qquad \sigma_{ij}^{\prime} = \lambda_{\mathrm{eff}} u_{k,k} \delta_{ij} + G\left(u_{i,j} + u_{j,i}\right)
 $$
 
 $$
-q_i = -\kappa\,p_{,i}
+q_i = -\kappa p_{,i}
 $$
 
 Substituindo nas equações de equilíbrio quase-estático ($\sigma_{ij,j} = 0$) e conservação estacionária de massa de fluido ($q_{i,i} = 0$), obtêm-se as equações diferenciais governantes de **Navier–Biot** e **Darcy–Laplace**:
 
 $$
-G\,u_{i,jj} + \left(\lambda_{\mathrm{eff}} + G\right)u_{j,ji} - \alpha_{\mathrm{eff}}\,p_{,i} = 0 \qquad (i = 1, 2)
+G u_{i,jj} + \left(\lambda_{\mathrm{eff}} + G\right)u_{j,ji} - \alpha_{\mathrm{eff}} p_{,i} = 0 \qquad (i = 1, 2)
 $$
 
 $$
-\kappa\,p_{,jj} = 0
+\kappa p_{,jj} = 0
 $$
 
 No contorno $\Gamma$, o vetor de tração poroelástica total $t_i$ e o fluxo normal externo de fluido $q_n$ são:
 
 $$
-t_i = \sigma_{ij}\,n_j = \sigma_{ij}^{\prime}\,n_j - \alpha_{\mathrm{eff}}\,p\,n_i, \qquad q_n = \mathbf{q}\cdot\mathbf{n} = -\kappa\frac{\partial p}{\partial n}
+t_i = \sigma_{ij} n_j = \sigma_{ij}^{\prime} n_j - \alpha_{\mathrm{eff}} p n_i, \qquad q_n = \mathbf{q}\cdot\mathbf{n} = -\kappa\frac{\partial p}{\partial n}
 $$
 
 ### 1.3 Transformação Exata ao Contorno sem Integrais de Domínio
@@ -104,19 +104,19 @@ $$
 Aplicando o teorema da reciprocidade de Betti entre o estado poroelástico $(u_j, p, \sigma_{jk})$ e a solução fundamental elastoestática 2D de Kelvin $(U_{ij}^{\ast}, T_{ij}^{\ast})$ para uma carga concentrada unitária no ponto fonte $\boldsymbol{\xi} = (\xi_1, \xi_2)$, obtém-se inicialmente:
 
 $$
-c_{ij}(\boldsymbol{\xi})\,u_j(\boldsymbol{\xi}) + \int_{\Gamma} T_{ij}^{\ast}(\boldsymbol{\xi}, \mathbf{x})\,u_j(\mathbf{x})\,d\Gamma = \int_{\Gamma} U_{ij}^{\ast}(\boldsymbol{\xi}, \mathbf{x})\,t_j(\mathbf{x})\,d\Gamma + \alpha_{\mathrm{eff}} \int_{\Omega} U_{ik,k}^{\ast}(\boldsymbol{\xi}, \mathbf{x})\,p(\mathbf{x})\,d\Omega
+c_{ij}(\boldsymbol{\xi}) u_j(\boldsymbol{\xi}) + \int_{\Gamma} T_{ij}^{\ast}(\boldsymbol{\xi}, \mathbf{x}) u_j(\mathbf{x})\thinspace d\Gamma = \int_{\Gamma} U_{ij}^{\ast}(\boldsymbol{\xi}, \mathbf{x}) t_j(\mathbf{x})\thinspace d\Gamma + \alpha_{\mathrm{eff}} \int_{\Omega} U_{ik,k}^{\ast}(\boldsymbol{\xi}, \mathbf{x}) p(\mathbf{x})\thinspace d\Omega
 $$
 
-Como $\alpha_{\mathrm{eff}}\,U_{ik,k}^{\ast} = -\frac{\beta_{\mathrm{eff}}}{2\pi}\frac{r_{,i}}{r}$ (com $\mathbf{r} = \mathbf{x} - \boldsymbol{\xi}$, $r = \lVert \mathbf{r} \rVert$ e $r_{,i} = r_i / r$), define-se o potencial harmônico auxiliar análogo ao de **Rizzo & Shippy (1977)**:
+Como $\alpha_{\mathrm{eff}} U_{ik,k}^{\ast} = -\frac{\beta_{\mathrm{eff}}}{2\pi}\frac{r_{,i}}{r}$ (com $\mathbf{r} = \mathbf{x} - \boldsymbol{\xi}$, $r = \lVert \mathbf{r} \rVert$ e $r_{,i} = r_i / r$), define-se o potencial harmônico auxiliar análogo ao de **Rizzo & Shippy (1977)**:
 
 $$
-\Psi_i(\boldsymbol{\xi}, \mathbf{x}) = -\frac{\beta_{\mathrm{eff}}}{4\pi}\,r_i\left[ \mathrm{ln}\left(\frac{r}{L_{\mathrm{scale}}}\right) - \frac{1}{2} \right], \qquad \nabla_{\mathbf{x}}^2 \Psi_i(\boldsymbol{\xi}, \mathbf{x}) = -\frac{\beta_{\mathrm{eff}}}{2\pi}\frac{r_{,i}}{r} = \alpha_{\mathrm{eff}}\,U_{ik,k}^{\ast}(\boldsymbol{\xi}, \mathbf{x})
+\Psi_i(\boldsymbol{\xi}, \mathbf{x}) = -\frac{\beta_{\mathrm{eff}}}{4\pi} r_i\left[ \mathrm{ln}\left(\frac{r}{L_{\mathrm{scale}}}\right) - \frac{1}{2} \right], \qquad \nabla_{\mathbf{x}}^2 \Psi_i(\boldsymbol{\xi}, \mathbf{x}) = -\frac{\beta_{\mathrm{eff}}}{2\pi}\frac{r_{,i}}{r} = \alpha_{\mathrm{eff}} U_{ik,k}^{\ast}(\boldsymbol{\xi}, \mathbf{x})
 $$
 
 em que $L_{\mathrm{scale}} = 4 D_{\max}$ é o comprimento característico da malha, garantindo $r / L_{\mathrm{scale}} < 1$ em todo $\Gamma$ e evitando escalas logarítmicas degeneradas (**Yan & Sloan, 1988**). Aplicando a segunda identidade de Green a $\Psi_i$ e $p$ sobre $\Omega$ (inclusive em domínios multiplamente conexos com cavidades internas) e usando $\nabla^2 p = 0$ e $\partial p / \partial n = -q_n / \kappa$, a integral de domínio de poropressão transforma-se exatamente em integrais de contorno:
 
 $$
-\alpha_{\mathrm{eff}} \int_{\Omega} U_{ik,k}^{\ast}\,p\,d\Omega = \int_{\Gamma} \frac{\partial \Psi_i}{\partial n}\,p\,d\Gamma + \frac{1}{\kappa}\int_{\Gamma} \Psi_i\,q_n\,d\Gamma
+\alpha_{\mathrm{eff}} \int_{\Omega} U_{ik,k}^{\ast} p\thinspace d\Omega = \int_{\Gamma} \frac{\partial \Psi_i}{\partial n} p\thinspace d\Gamma + \frac{1}{\kappa}\int_{\Gamma} \Psi_i q_n\thinspace d\Gamma
 $$
 
 ### 1.4 Sistema Integral Acoplado $3 \times 3$ e Integração Analítica Singular
@@ -124,44 +124,44 @@ $$
 Agrupando os **3 graus de liberdade reais** de cada elemento constante $j = 1, \dots, N_e$:
 
 $$
-\mathbf{u} = \begin{bmatrix} u_1 \\ u_2 \\ p \end{bmatrix}, \qquad \mathbf{t} = \begin{bmatrix} t_1 \\ t_2 \\ q_n \end{bmatrix}
+\mathbf{u} = \begin{bmatrix} u_1 \cr u_2 \cr p \end{bmatrix}, \qquad \mathbf{t} = \begin{bmatrix} t_1 \cr t_2 \cr q_n \end{bmatrix}
 $$
 
 chega-se à Equação Integral de Contorno acoplada livre de integrais de domínio:
 
 $$
-c(\boldsymbol{\xi})\,\mathbf{u}(\boldsymbol{\xi}) + \int_{\Gamma} \mathbf{T}^{\ast}(\boldsymbol{\xi}, \mathbf{x})\,\mathbf{u}(\mathbf{x})\,d\Gamma(\mathbf{x}) = \int_{\Gamma} \mathbf{U}^{\ast}(\boldsymbol{\xi}, \mathbf{x})\,\mathbf{t}(\mathbf{x})\,d\Gamma(\mathbf{x})
+c(\boldsymbol{\xi}) \mathbf{u}(\boldsymbol{\xi}) + \int_{\Gamma} \mathbf{T}^{\ast}(\boldsymbol{\xi}, \mathbf{x}) \mathbf{u}(\mathbf{x})\thinspace d\Gamma(\mathbf{x}) = \int_{\Gamma} \mathbf{U}^{\ast}(\boldsymbol{\xi}, \mathbf{x}) \mathbf{t}(\mathbf{x})\thinspace d\Gamma(\mathbf{x})
 $$
 
-com $c(\boldsymbol{\xi}) = \frac{1}{2}$ em contorno suave e $c(\boldsymbol{\xi}) = 1$ para $\boldsymbol{\xi} \in \Omega$. Os núcleos fundamentais reais $3 \times 3$ são ($i, j \in \{1, 2\}$, $U_{3j}^{\ast} = T_{3j}^{\ast} = 0$):
+com $c(\boldsymbol{\xi}) = \frac{1}{2}$ em contorno suave e $c(\boldsymbol{\xi}) = 1$ para $\boldsymbol{\xi} \in \Omega$. Os núcleos fundamentais reais $3 \times 3$ são ($i, j \in \lbrace 1, 2 \rbrace$, $U_{3j}^{\ast} = T_{3j}^{\ast} = 0$):
 
 $$
-U_{ij}^{\ast} = \frac{1}{8\pi G(1 - \nu_{\mathrm{eff}})}\left[ (3 - 4\nu_{\mathrm{eff}})\,\mathrm{ln}\left(\frac{L_{\mathrm{scale}}}{r}\right)\delta_{ij} + r_{,i}\,r_{,j} \right]
-$$
-
-$$
-T_{ij}^{\ast} = -\frac{1}{4\pi(1 - \nu_{\mathrm{eff}})r}\left\{ \frac{\partial r}{\partial n}\left[ (1 - 2\nu_{\mathrm{eff}})\delta_{ij} + 2 r_{,i}\,r_{,j} \right] + (1 - 2\nu_{\mathrm{eff}})\left(n_i\,r_{,j} - n_j\,r_{,i}\right) \right\}
+U_{ij}^{\ast} = \frac{1}{8\pi G(1 - \nu_{\mathrm{eff}})}\left[ (3 - 4\nu_{\mathrm{eff}})\thinspace \mathrm{ln}\left(\frac{L_{\mathrm{scale}}}{r}\right)\delta_{ij} + r_{,i} r_{,j} \right]
 $$
 
 $$
-U_{i3}^{\ast} = -\frac{\beta_{\mathrm{eff}}}{4\pi\kappa}\,r_i\left[ \mathrm{ln}\left(\frac{r}{L_{\mathrm{scale}}}\right) - \frac{1}{2} \right], \qquad T_{i3}^{\ast} = \frac{\beta_{\mathrm{eff}}}{4\pi}\left\{ n_i\left[ \mathrm{ln}\left(\frac{r}{L_{\mathrm{scale}}}\right) - \frac{1}{2} \right] + r_{,i}\,\frac{\partial r}{\partial n} \right\}
+T_{ij}^{\ast} = -\frac{1}{4\pi(1 - \nu_{\mathrm{eff}})r}\left\lbrace \frac{\partial r}{\partial n}\left[ (1 - 2\nu_{\mathrm{eff}})\delta_{ij} + 2 r_{,i} r_{,j} \right] + (1 - 2\nu_{\mathrm{eff}})\left(n_i r_{,j} - n_j r_{,i}\right) \right\rbrace
 $$
 
 $$
-U_{33}^{\ast} = \frac{1}{2\pi\kappa}\,\mathrm{ln}\left(\frac{r}{L_{\mathrm{scale}}}\right), \qquad T_{33}^{\ast} = -\frac{1}{2\pi r}\frac{\partial r}{\partial n}
-$$
-
-Sobre o elemento retilíneo singular $\Gamma_i$ de comprimento $L_i = 2a$ e tangente unitária $\mathbf{s} = (s_1, s_2)$ (onde $\partial r / \partial n \equiv 0$, $r = \lvert \tau \rvert$ e $\mathrm{PV}\int_{-a}^{+a} \tau^{-1}\,d\tau = 0$), todas as submatrizes diagonais ($i = j$) são integradas analiticamente em forma fechada:
-
-$$
-G_{ij}^{ii} = \frac{a}{4\pi G(1 - \nu_{\mathrm{eff}})}\left\{ (3 - 4\nu_{\mathrm{eff}})\left[ 1 - \mathrm{ln}\left(\frac{a}{L_{\mathrm{scale}}}\right) \right]\delta_{ij} + s_i\,s_j \right\}, \qquad H_{ij}^{ii} = \frac{1}{2}\delta_{ij}
+U_{i3}^{\ast} = -\frac{\beta_{\mathrm{eff}}}{4\pi\kappa} r_i\left[ \mathrm{ln}\left(\frac{r}{L_{\mathrm{scale}}}\right) - \frac{1}{2} \right], \qquad T_{i3}^{\ast} = \frac{\beta_{\mathrm{eff}}}{4\pi}\left\lbrace n_i\left[ \mathrm{ln}\left(\frac{r}{L_{\mathrm{scale}}}\right) - \frac{1}{2} \right] + r_{,i} \frac{\partial r}{\partial n} \right\rbrace
 $$
 
 $$
-G_{i3}^{ii} = 0, \qquad H_{i3}^{ii} = \frac{\beta_{\mathrm{eff}}\,a\,n_i}{2\pi}\left[ \mathrm{ln}\left(\frac{a}{L_{\mathrm{scale}}}\right) - \frac{3}{2} \right], \qquad G_{33}^{ii} = \frac{a}{\pi\kappa}\left[ \mathrm{ln}\left(\frac{a}{L_{\mathrm{scale}}}\right) - 1 \right], \qquad H_{33}^{ii} = \frac{1}{2}
+U_{33}^{\ast} = \frac{1}{2\pi\kappa}\thinspace \mathrm{ln}\left(\frac{r}{L_{\mathrm{scale}}}\right), \qquad T_{33}^{\ast} = -\frac{1}{2\pi r}\frac{\partial r}{\partial n}
 $$
 
-Após a montagem de $\mathbf{H}\mathbf{u} = \mathbf{G}\mathbf{t}$, aplicam-se os códigos `KODE` (`0` = primária prescrita; `1` = secundária prescrita) com escalonamento físico das incógnitas secundárias ($t_i / G$ e $q_n / \kappa$), tornando o condicionamento algébrico independente da ordem de grandeza de $G$ e $\kappa$. Nos pontos internos $\boldsymbol{\xi} \in \Omega$, diferenciam-se analiticamente os núcleos em relação a $(\xi_1, \xi_2)$ para obter os fluxos internos de Darcy $q_l(\boldsymbol{\xi}) = -\kappa\,\partial p/\partial \xi_l$, o gradiente $\partial u_k/\partial \xi_l$ e o tensor de tensões totais $\sigma_{ij}(\boldsymbol{\xi})$.
+Sobre o elemento retilíneo singular $\Gamma_i$ de comprimento $L_i = 2a$ e tangente unitária $\mathbf{s} = (s_1, s_2)$ (onde $\partial r / \partial n \equiv 0$, $r = \lvert \tau \rvert$ e $\mathrm{PV}\int_{-a}^{+a} \tau^{-1}\thinspace d\tau = 0$), todas as submatrizes diagonais ($i = j$) são integradas analiticamente em forma fechada:
+
+$$
+G_{ij}^{ii} = \frac{a}{4\pi G(1 - \nu_{\mathrm{eff}})}\left\lbrace (3 - 4\nu_{\mathrm{eff}})\left[ 1 - \mathrm{ln}\left(\frac{a}{L_{\mathrm{scale}}}\right) \right]\delta_{ij} + s_i s_j \right\rbrace, \qquad H_{ij}^{ii} = \frac{1}{2}\delta_{ij}
+$$
+
+$$
+G_{i3}^{ii} = 0, \qquad H_{i3}^{ii} = \frac{\beta_{\mathrm{eff}} a n_i}{2\pi}\left[ \mathrm{ln}\left(\frac{a}{L_{\mathrm{scale}}}\right) - \frac{3}{2} \right], \qquad G_{33}^{ii} = \frac{a}{\pi\kappa}\left[ \mathrm{ln}\left(\frac{a}{L_{\mathrm{scale}}}\right) - 1 \right], \qquad H_{33}^{ii} = \frac{1}{2}
+$$
+
+Após a montagem de $\mathbf{H}\mathbf{u} = \mathbf{G}\mathbf{t}$, aplicam-se os códigos `KODE` (`0` = primária prescrita; `1` = secundária prescrita) com escalonamento físico das incógnitas secundárias ($t_i / G$ e $q_n / \kappa$), tornando o condicionamento algébrico independente da ordem de grandeza de $G$ e $\kappa$. Nos pontos internos $\boldsymbol{\xi} \in \Omega$, diferenciam-se analiticamente os núcleos em relação a $(\xi_1, \xi_2)$ para obter os fluxos internos de Darcy $q_l(\boldsymbol{\xi}) = -\kappa \partial p/\partial \xi_l$, o gradiente $\partial u_k/\partial \xi_l$ e o tensor de tensões totais $\sigma_{ij}(\boldsymbol{\xi})$.
 
 ---
 
@@ -197,7 +197,7 @@ O código `porostatic.f90` está organizado em **5 módulos independentes** e um
    - `integrate_off_diagonal_element`: quadratura de Gauss–Legendre de 8 pontos com subdivisão adaptativa (1, 4 ou 8 sub-segmentos no contorno; 2, 6 ou 12 nos pontos internos);
    - `integrate_singular_element`: integração analítica fechada exata sobre o elemento singular ($i = j$);
    - `assemble_gh_matrices`, `apply_boundary_conditions` e `recover_boundary_and_internal`: montagem e avaliação paralelas com OpenMP.
-5. **`poro_io_mod`**: Leitura/eco formatado de `porostatic2d.dat`, gravação do relatório completo em `saidaPoroEstatica.dat` (com checagens globais $\int_{\Gamma} t_i\,d\Gamma$, momento resultante e conservação hidráulica $\int_{\Gamma} q_n\,d\Gamma$) e exportação tabular em `bound_results.dat` e `intern_results.dat`.
+5. **`poro_io_mod`**: Leitura/eco formatado de `porostatic2d.dat`, gravação do relatório completo em `saidaPoroEstatica.dat` (com checagens globais $\int_{\Gamma} t_i\thinspace d\Gamma$, momento resultante e conservação hidráulica $\int_{\Gamma} q_n\thinspace d\Gamma$) e exportação tabular em `bound_results.dat` e `intern_results.dat`.
 6. **`program porostatic`**: Coordena o fluxo de ponta a ponta e aceita caminhos customizados por argumentos de linha de comando.
 
 ---
@@ -295,12 +295,12 @@ Cada grupo `Physical Curve` do `.geo` deve constar no dicionário `bound_cond` c
 | :--- | :--- | :--- | :--- | :--- |
 | **Mecânico $x_1$** | `'type_x'` | Deslocamento $u_1$ prescrito | Tração poroelástica total $t_1$ prescrita | `'value_x': float` |
 | **Mecânico $x_2$** | `'type_y'` | Deslocamento $u_2$ prescrito | Tração poroelástica total $t_2$ prescrita | `'value_y': float` |
-| **Hidráulico (Darcy)** | `'type_p'` | Poropressão $p$ prescrita (`0.0` = contorno drenado) | Fluxo normal externo $q_n = -\kappa\,\partial p/\partial n$ prescrito (`0.0` = contorno impermeável) | `'value_p': float` |
+| **Hidráulico (Darcy)** | `'type_p'` | Poropressão $p$ prescrita (`0.0` = contorno drenado) | Fluxo normal externo $q_n = -\kappa \partial p/\partial n$ prescrito (`0.0` = contorno impermeável) | `'value_p': float` |
 
 Exemplos práticos de modelagem física em geomecânica e meios porosos:
 - **Contorno livre e drenado** (ex.: superfície permeável exposta à pressão atmosférica): `'type_x': 1, 'value_x': 0.0, 'type_y': 1, 'value_y': 0.0, 'type_p': 0, 'value_p': 0.0`.
 - **Contorno impermeável / não-drenado** (ex.: selo rochoso ou revestimento metálico de poço): `'type_p': 1, 'value_p': 0.0`.
-- **Parede de poço pressurizado sem revestimento (open-hole)** submetida à pressão de fluido $p_w$ que atua tanto nos poros quanto como compressão normal total sobre a parede ($\mathbf{t} = -p_w\,\mathbf{n}$): em uma face plana, prescreva $t_i = -p_w\,n_i$ e `'type_p': 0, 'value_p': p_w`; em um ensaio com tela permeável desacoplada mecanicamente (permeâmetro radial), use $t_1 = t_2 = 0$ e `'type_p': 0, 'value_p': p_w`.
+- **Parede de poço pressurizado sem revestimento (open-hole)** submetida à pressão de fluido $p_w$ que atua tanto nos poros quanto como compressão normal total sobre a parede ($\mathbf{t} = -p_w \mathbf{n}$): em uma face plana, prescreva $t_i = -p_w n_i$ e `'type_p': 0, 'value_p': p_w`; em um ensaio com tela permeável desacoplada mecanicamente (permeâmetro radial), use $t_1 = t_2 = 0$ e `'type_p': 0, 'value_p': p_w`.
 - **Sinal do fluxo normal $q_n$:** como $\mathbf{n}$ aponta sempre para **fora** do meio poroso, $q_n > 0$ representa fluido **saindo** do domínio sólido (exfiltração / produção para dentro de uma cavidade) e $q_n < 0$ representa fluido **entrando** no domínio sólido (injeção).
 - **Estado Plano de Deformação vs. Tensão:** selecione `iplane = 1` para estruturas longas na direção $x_3$ (poços profundos, túneis, barragens de terra/concreto) ou `iplane = 2` para lâminas/discos porosos finos com faces laterais livres ($\sigma_{33} = 0$).
 - **Caso limite desacoplado:** definindo `alpha_biot = 0.0`, o sistema reduz-se exatamente à elastoestática clássica desacoplada da infiltração estacionária de Darcy.
@@ -349,34 +349,34 @@ $env:OMP_NUM_THREADS = 4
 
 ### 7.1 Solução Analítica Exata de Darcy–Biot–Lamé ($a \le r \le b$)
 
-No exemplo padrão (`cilindro.geo`, $a = 1{,}0\,\mathrm{m}$, $b = 2{,}0\,\mathrm{m}$, `iplane = 1`, $128$ elementos constantes: $48$ internos e $80$ externos), modela-se um cilindro espesso vazado de rocha porosa (propriedades típicas do arenito de Berea: $G = 6000\,\mathrm{MPa}$, $\nu = 0{,}20$, $\kappa = 1{,}0 \times 10^{-4}\,\mathrm{m^2/(MPa\cdot s)}$, $\alpha_{\mathrm{biot}} = 0{,}80$, resultando em $\eta_{\mathrm{eff}} = 0{,}30$) livre de trações totais em $r = a$ e $r = b$, submetido a $p(a) = p_a = 10\,\mathrm{MPa}$ e face externa drenada $p(b) = p_b = 0\,\mathrm{MPa}$ ($\Delta p = p_a - p_b$).
+No exemplo padrão (`cilindro.geo`, $a = 1{,}0\thinspace \mathrm{m}$, $b = 2{,}0\thinspace \mathrm{m}$, `iplane = 1`, $128$ elementos constantes: $48$ internos e $80$ externos), modela-se um cilindro espesso vazado de rocha porosa (propriedades típicas do arenito de Berea: $G = 6000\thinspace \mathrm{MPa}$, $\nu = 0{,}20$, $\kappa = 1{,}0 \times 10^{-4}\thinspace \mathrm{m^2/(MPa\cdot s)}$, $\alpha_{\mathrm{biot}} = 0{,}80$, resultando em $\eta_{\mathrm{eff}} = 0{,}30$) livre de trações totais em $r = a$ e $r = b$, submetido a $p(a) = p_a = 10\thinspace \mathrm{MPa}$ e face externa drenada $p(b) = p_b = 0\thinspace \mathrm{MPa}$ ($\Delta p = p_a - p_b$).
 
 A integração exata das equações axissimétricas de Darcy e Navier–Biot fornece a solução analítica fechada válida tanto para `iplane = 1` quanto para `iplane = 2`:
 
 $$
-p(r) = p_b + \Delta p\,\frac{\mathrm{ln}(b / r)}{\mathrm{ln}(b / a)}, \qquad q_r(r) = -\kappa\frac{dp}{dr} = \frac{\kappa\,\Delta p}{r\,\mathrm{ln}(b / a)}
+p(r) = p_b + \Delta p \frac{\mathrm{ln}(b / r)}{\mathrm{ln}(b / a)}, \qquad q_r(r) = -\kappa\frac{dp}{dr} = \frac{\kappa \Delta p}{r\thinspace \mathrm{ln}(b / a)}
 $$
 
 $$
-u_r(r) = \beta_{\mathrm{eff}}\left[ \frac{1}{r}\,I_p(r) + \frac{(1 - 2\nu_{\mathrm{eff}})r + a^2 / r}{b^2 - a^2}\,I_p(b) \right], \qquad I_p(r) = \int_a^r p(\rho)\,\rho\,d\rho
+u_r(r) = \beta_{\mathrm{eff}}\left[ \frac{1}{r} I_p(r) + \frac{(1 - 2\nu_{\mathrm{eff}})r + a^2 / r}{b^2 - a^2} I_p(b) \right], \qquad I_p(r) = \int_a^r p(\rho) \rho\thinspace d\rho
 $$
 
 $$
-\sigma_{rr}(r) = -\eta_{\mathrm{eff}}\,\Delta p\left[ \frac{\mathrm{ln}(b / r)}{\mathrm{ln}(b / a)} - \frac{a^2}{b^2 - a^2}\left(\frac{b^2}{r^2} - 1\right) \right]
+\sigma_{rr}(r) = -\eta_{\mathrm{eff}} \Delta p\left[ \frac{\mathrm{ln}(b / r)}{\mathrm{ln}(b / a)} - \frac{a^2}{b^2 - a^2}\left(\frac{b^2}{r^2} - 1\right) \right]
 $$
 
 $$
-\sigma_{\theta\theta}(r) = -\eta_{\mathrm{eff}}\,\Delta p\left[ \frac{\mathrm{ln}(b / r) - 1}{\mathrm{ln}(b / a)} + \frac{a^2}{b^2 - a^2}\left(\frac{b^2}{r^2} + 1\right) \right]
+\sigma_{\theta\theta}(r) = -\eta_{\mathrm{eff}} \Delta p\left[ \frac{\mathrm{ln}(b / r) - 1}{\mathrm{ln}(b / a)} + \frac{a^2}{b^2 - a^2}\left(\frac{b^2}{r^2} + 1\right) \right]
 $$
 
-e tensões efetivas de Biot $\sigma_{rr}^{\prime}(r) = \sigma_{rr}(r) + \alpha_{\mathrm{eff}}\,p(r)$ e $\sigma_{\theta\theta}^{\prime}(r) = \sigma_{\theta\theta}(r) + \alpha_{\mathrm{eff}}\,p(r)$. Note o significado físico geomecânico clássico (**Detournay & Cheng, 1993**; **Cheng, 2016, Cap. 7**): embora a tensão circunferencial **total** na parede interna ($r = a$) seja compressiva ($\sigma_{\theta\theta}(a) = -3{,}65\,\mathrm{MPa}$), a tensão circunferencial **efetiva** sentida pelo esqueleto sólido é fortemente trativa ($\sigma_{\theta\theta}^{\prime}(a) = +4{,}35\,\mathrm{MPa}$), explicando a iniciação de fraturamento hidráulico por infiltração radial.
+e tensões efetivas de Biot $\sigma_{rr}^{\prime}(r) = \sigma_{rr}(r) + \alpha_{\mathrm{eff}} p(r)$ e $\sigma_{\theta\theta}^{\prime}(r) = \sigma_{\theta\theta}(r) + \alpha_{\mathrm{eff}} p(r)$. Note o significado físico geomecânico clássico (**Detournay & Cheng, 1993**; **Cheng, 2016, Cap. 7**): embora a tensão circunferencial **total** na parede interna ($r = a$) seja compressiva ($\sigma_{\theta\theta}(a) = -3{,}65\thinspace \mathrm{MPa}$), a tensão circunferencial **efetiva** sentida pelo esqueleto sólido é fortemente trativa ($\sigma_{\theta\theta}^{\prime}(a) = +4{,}35\thinspace \mathrm{MPa}$), explicando a iniciação de fraturamento hidráulico por infiltração radial.
 
-Com $128$ elementos constantes e $19$ pontos internos ao longo do raio oblíquo $\varphi = 30^\circ$, todos os erros relativos na norma $L_2$ entre o `POROSTATIC` e a solução analítica exata ficam abaixo de $0{,}85\%$:
-- $u_r(r)$ nos pontos internos: **$0{,}15\%$** (e $0{,}66\%$ no contorno);
-- $q_r(r)$ nos pontos internos: **$0{,}16\%$** (e $0{,}28\%$ no contorno);
-- $p(r)$ nos pontos internos: **$0{,}34\%$**;
-- $\sigma_{\theta\theta}(r)$ nos pontos internos: **$0{,}48\%$**;
-- $\sigma_{rr}(r)$ normalizado nos pontos internos: **$0{,}85\%$**.
+Com $128$ elementos constantes e $19$ pontos internos ao longo do raio oblíquo $\varphi = 30^\circ$, todos os erros relativos na norma $L_2$ entre o `POROSTATIC` e a solução analítica exata ficam abaixo de $0{,}85$%:
+- $u_r(r)$ nos pontos internos: **$0{,}15$%** (e $0{,}66$% no contorno);
+- $q_r(r)$ nos pontos internos: **$0{,}16$%** (e $0{,}28$% no contorno);
+- $p(r)$ nos pontos internos: **$0{,}34$%**;
+- $\sigma_{\theta\theta}(r)$ nos pontos internos: **$0{,}48$%**;
+- $\sigma_{rr}(r)$ normalizado nos pontos internos: **$0{,}85$%**.
 
 ### 7.2 Arquivos Tabulares e Gráficos Gerados (`posproc.py`)
 
@@ -389,7 +389,7 @@ Os arquivos numéricos gerados pelo solver podem ser lidos diretamente com `nump
 - **`intern_results.dat`** ($11$ colunas): `pt  x  y  u1  u2  p  q1  q2  sigma11  sigma22  sigma12`
 - **`saidaPoroEstatica.dat`**: relatório textual completo com eco dos dados e parâmetros efetivos, tabelas de contorno/domínio e balanço integral global de forças, momento e fluxo líquido de fluido sobre $\Gamma$.
 
-Para análises de plastificação ou ruptura de rochas e solos em pós-processamento, recupere primeiro o tensor de tensões efetivas de Biot nos pontos internos ($\sigma_{11}^{\prime} = \sigma_{11} + \alpha_{\mathrm{eff}}\,p$, $\sigma_{22}^{\prime} = \sigma_{22} + \alpha_{\mathrm{eff}}\,p$, $\sigma_{12}^{\prime} = \sigma_{12}$) e avalie as tensões efetivas principais no plano:
+Para análises de plastificação ou ruptura de rochas e solos em pós-processamento, recupere primeiro o tensor de tensões efetivas de Biot nos pontos internos ($\sigma_{11}^{\prime} = \sigma_{11} + \alpha_{\mathrm{eff}} p$, $\sigma_{22}^{\prime} = \sigma_{22} + \alpha_{\mathrm{eff}} p$, $\sigma_{12}^{\prime} = \sigma_{12}$) e avalie as tensões efetivas principais no plano:
 
 $$
 \sigma_{1,2}^{\prime} = \frac{\sigma_{11}^{\prime} + \sigma_{22}^{\prime}}{2} \pm \sqrt{\left(\frac{\sigma_{11}^{\prime} - \sigma_{22}^{\prime}}{2}\right)^2 + \left(\sigma_{12}^{\prime}\right)^2}
