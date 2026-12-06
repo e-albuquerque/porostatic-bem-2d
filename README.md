@@ -39,7 +39,7 @@ Em regime estacionário (após a dissipação completa dos transientes de consol
 | **Vetor de fluxo no domínio** | Fluxo condutivo de Fourier $q_i = -k_t\,\theta_{,i}$ | Velocidade de filtração de Darcy $q_i = -\kappa\,p_{,i}$ |
 | **Fluxo normal externo em $\Gamma$** | Fluxo térmico normal $q_n = -k_t\,\partial\theta/\partial n$ | Fluxo normal de fluido $q_n = -\kappa\,\partial p/\partial n$ |
 | **Equação escalar estacionária** | $k_t\,\nabla^2\theta = 0$ | $\kappa\,\nabla^2 p = 0$ |
-| **Tensão total constitutiva 2D** | $\sigma_{ij} = \sigma_{ij}^{e} - \gamma_t\,\theta\,\delta_{ij}$ | $\sigma_{ij} = \sigma'_{ij} - \alpha_{\mathrm{eff}}\,p\,\delta_{ij}$ |
+| **Tensão total constitutiva 2D** | $\sigma_{ij} = \sigma_{ij}^{e} - \gamma_t\,\theta\,\delta_{ij}$ | $\sigma_{ij} = \sigma_{ij}^{\prime} - \alpha_{\mathrm{eff}}\,p\,\delta_{ij}$ |
 | **Fator de acoplamento em $\Gamma$** | $\beta_{\mathrm{eff}} = \gamma_t / (\lambda_{\mathrm{eff}} + 2G)$ | $\beta_{\mathrm{eff}} = \alpha_{\mathrm{eff}} / (\lambda_{\mathrm{eff}} + 2G) = \eta_{\mathrm{eff}} / G$ |
 | **CC primária (`KODE = 0`)** | Temperatura prescrita ($\theta = 0$: isotérmico) | Poropressão prescrita ($p = 0$: contorno drenado) |
 | **CC secundária (`KODE = 1`)** | Fluxo prescrito ($q_n = 0$: contorno adiabático) | Fluxo de Darcy prescrito ($q_n = 0$: contorno impermeável) |
@@ -76,7 +76,7 @@ $$
 As relações constitutivas poroelásticas 2D ($i, j \in \{1, 2\}$) e a lei de filtração de **Darcy** resultam em:
 
 $$
-\sigma_{ij} = \sigma'_{ij} - \alpha_{\mathrm{eff}}\,p\,\delta_{ij}, \qquad \sigma'_{ij} = \lambda_{\mathrm{eff}}\,u_{k,k}\,\delta_{ij} + G\left(u_{i,j} + u_{j,i}\right)
+\sigma_{ij} = \sigma_{ij}^{\prime} - \alpha_{\mathrm{eff}}\,p\,\delta_{ij}, \qquad \sigma_{ij}^{\prime} = \lambda_{\mathrm{eff}}\,u_{k,k}\,\delta_{ij} + G\left(u_{i,j} + u_{j,i}\right)
 $$
 
 $$
@@ -96,7 +96,7 @@ $$
 No contorno $\Gamma$, o vetor de tração poroelástica total $t_i$ e o fluxo normal externo de fluido $q_n$ são:
 
 $$
-t_i = \sigma_{ij}\,n_j = \sigma'_{ij}\,n_j - \alpha_{\mathrm{eff}}\,p\,n_i, \qquad q_n = \mathbf{q}\cdot\mathbf{n} = -\kappa\frac{\partial p}{\partial n}
+t_i = \sigma_{ij}\,n_j = \sigma_{ij}^{\prime}\,n_j - \alpha_{\mathrm{eff}}\,p\,n_i, \qquad q_n = \mathbf{q}\cdot\mathbf{n} = -\kappa\frac{\partial p}{\partial n}
 $$
 
 ### 1.3 Transformação Exata ao Contorno sem Integrais de Domínio
@@ -369,7 +369,7 @@ $$
 \sigma_{\theta\theta}(r) = -\eta_{\mathrm{eff}}\,\Delta p\left[ \frac{\mathrm{ln}(b / r) - 1}{\mathrm{ln}(b / a)} + \frac{a^2}{b^2 - a^2}\left(\frac{b^2}{r^2} + 1\right) \right]
 $$
 
-e tensões efetivas de Biot $\sigma'_{rr}(r) = \sigma_{rr}(r) + \alpha_{\mathrm{eff}}\,p(r)$ e $\sigma'_{\theta\theta}(r) = \sigma_{\theta\theta}(r) + \alpha_{\mathrm{eff}}\,p(r)$. Note o significado físico geomecânico clássico (**Detournay & Cheng, 1993**; **Cheng, 2016, Cap. 7**): embora a tensão circunferencial **total** na parede interna ($r = a$) seja compressiva ($\sigma_{\theta\theta}(a) = -3{,}65\,\mathrm{MPa}$), a tensão circunferencial **efetiva** sentida pelo esqueleto sólido é fortemente trativa ($\sigma'_{\theta\theta}(a) = +4{,}35\,\mathrm{MPa}$), explicando a iniciação de fraturamento hidráulico por infiltração radial.
+e tensões efetivas de Biot $\sigma_{rr}^{\prime}(r) = \sigma_{rr}(r) + \alpha_{\mathrm{eff}}\,p(r)$ e $\sigma_{\theta\theta}^{\prime}(r) = \sigma_{\theta\theta}(r) + \alpha_{\mathrm{eff}}\,p(r)$. Note o significado físico geomecânico clássico (**Detournay & Cheng, 1993**; **Cheng, 2016, Cap. 7**): embora a tensão circunferencial **total** na parede interna ($r = a$) seja compressiva ($\sigma_{\theta\theta}(a) = -3{,}65\,\mathrm{MPa}$), a tensão circunferencial **efetiva** sentida pelo esqueleto sólido é fortemente trativa ($\sigma_{\theta\theta}^{\prime}(a) = +4{,}35\,\mathrm{MPa}$), explicando a iniciação de fraturamento hidráulico por infiltração radial.
 
 Com $128$ elementos constantes e $19$ pontos internos ao longo do raio oblíquo $\varphi = 30^\circ$, todos os erros relativos na norma $L_2$ entre o `POROSTATIC` e a solução analítica exata ficam abaixo de $0{,}85\%$:
 - $u_r(r)$ nos pontos internos: **$0{,}15\%$** (e $0{,}66\%$ no contorno);
@@ -382,17 +382,17 @@ Com $128$ elementos constantes e $19$ pontos internos ao longo do raio oblíquo 
 
 Ao executar `python posproc.py`, são salvas automaticamente figuras em alta resolução (`300 dpi`, backend não-interativo `Agg`):
 1. **`campos_poroelasticos.png`** *(painel geral $2 \times 2$ válido para qualquer geometria)*: contorno indeformado vs. deformado colorido por $p$ com vetores internos de velocidade de filtração $\mathbf{q}$, componentes de deslocamento $(u_1, u_2, \lVert\mathbf{u}\rVert)$, poropressão $p$ e fluxo normal $q_n$ no contorno, e componentes cartesianas $(\sigma_{11}, \sigma_{22}, \sigma_{12})$ nos pontos internos.
-2. **`validacao_cilindro_2d.png`** *(painel $2 \times 3$ quando `compare_analytical = True`)*: confronto direto entre o MEC 2D e as expressões exatas para $p(r)$, $q_r(r)$, $u_r(r)$, tensões polares totais $(\sigma_{rr}, \sigma_{\theta\theta})$ e efetiva $\sigma'_{\theta\theta}$, componentes cartesianas $(\sigma_{11}, \sigma_{22}, \sigma_{12})$ em $\varphi = 30^\circ$ e simetria circunferencial de $u_r$ nos $128$ nós de contorno.
+2. **`validacao_cilindro_2d.png`** *(painel $2 \times 3$ quando `compare_analytical = True`)*: confronto direto entre o MEC 2D e as expressões exatas para $p(r)$, $q_r(r)$, $u_r(r)$, tensões polares totais $(\sigma_{rr}, \sigma_{\theta\theta})$ e efetiva $\sigma_{\theta\theta}^{\prime}$, componentes cartesianas $(\sigma_{11}, \sigma_{22}, \sigma_{12})$ em $\varphi = 30^\circ$ e simetria circunferencial de $u_r$ nos $128$ nós de contorno.
 
 Os arquivos numéricos gerados pelo solver podem ser lidos diretamente com `numpy.loadtxt(..., comments='#')`:
 - **`bound_results.dat`** ($12$ colunas): `elem  xm  ym  nx  ny  length  u1  u2  p  t1  t2  qn`
 - **`intern_results.dat`** ($11$ colunas): `pt  x  y  u1  u2  p  q1  q2  sigma11  sigma22  sigma12`
 - **`saidaPoroEstatica.dat`**: relatório textual completo com eco dos dados e parâmetros efetivos, tabelas de contorno/domínio e balanço integral global de forças, momento e fluxo líquido de fluido sobre $\Gamma$.
 
-Para análises de plastificação ou ruptura de rochas e solos em pós-processamento, recupere primeiro o tensor de tensões efetivas de Biot nos pontos internos ($\sigma'_{11} = \sigma_{11} + \alpha_{\mathrm{eff}}\,p$, $\sigma'_{22} = \sigma_{22} + \alpha_{\mathrm{eff}}\,p$, $\sigma'_{12} = \sigma_{12}$) e avalie as tensões efetivas principais no plano:
+Para análises de plastificação ou ruptura de rochas e solos em pós-processamento, recupere primeiro o tensor de tensões efetivas de Biot nos pontos internos ($\sigma_{11}^{\prime} = \sigma_{11} + \alpha_{\mathrm{eff}}\,p$, $\sigma_{22}^{\prime} = \sigma_{22} + \alpha_{\mathrm{eff}}\,p$, $\sigma_{12}^{\prime} = \sigma_{12}$) e avalie as tensões efetivas principais no plano:
 
 $$
-\sigma'_{1,2} = \frac{\sigma'_{11} + \sigma'_{22}}{2} \pm \sqrt{\left(\frac{\sigma'_{11} - \sigma'_{22}}{2}\right)^2 + \left(\sigma'_{12}\right)^2}
+\sigma_{1,2}^{\prime} = \frac{\sigma_{11}^{\prime} + \sigma_{22}^{\prime}}{2} \pm \sqrt{\left(\frac{\sigma_{11}^{\prime} - \sigma_{22}^{\prime}}{2}\right)^2 + \left(\sigma_{12}^{\prime}\right)^2}
 $$
 
 ---
